@@ -1,0 +1,716 @@
+local MiKeyCorrecta = "FANSDELPORNO"
+
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0, 250, 0, 120)
+Frame.Position = UDim2.new(0.5, -125, 0.5, -60)
+Frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Frame.Active = true
+Frame.Draggable = true
+
+local TextBox = Instance.new("TextBox", Frame)
+TextBox.Size = UDim2.new(0, 230, 0, 30)
+TextBox.Position = UDim2.new(0, 10, 0, 10)
+TextBox.PlaceholderText = "Ingresa la Key"
+TextBox.Text = ""
+
+local Button = Instance.new("TextButton", Frame)
+Button.Size = UDim2.new(0, 230, 0, 30)
+Button.Position = UDim2.new(0, 10, 0, 50)
+Button.Text = "Validar"
+Button.BackgroundColor3 = Color3.fromRGB(180, 20, 20)
+Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+local function IniciarScript()
+    ScreenGui:Destroy()
+    
+    local Players = game:GetService("Players")
+    local LocalPlayer = Players.LocalPlayer
+    local RunService = game:GetService("RunService")
+    local Lighting = game:GetService("Lighting")
+    local UserInputService = game:GetService("UserInputService")
+    local VirtualUser = game:GetService("VirtualUser")
+    local CoreGui = game:GetService("CoreGui")
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+    local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/memejames/elerium-v2-ui-library/main/Library", true))()
+
+    local window = library:AddWindow("JERRY PRIVATE SCRIPT🔥", {
+        main_color = Color3.fromRGB(180, 20, 20),
+        min_size = Vector2.new(610, 830),
+        can_resize = false,
+    })
+
+    local Main = window:AddTab("Main")
+
+    local label = Main:AddLabel("BIENVENIDO AL SCRIPT DE JERRY ⚡")
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = 18
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(255, 255, 255)
+    stroke.Thickness = 1.5
+    stroke.Transparency = 0.5
+    stroke.Parent = label
+
+    local Misc1 = Main:AddFolder("Misc 1")
+    local Misc2 = Main:AddFolder("Misc 2")
+    local Misc3 = Main:AddFolder("Misc 3")
+
+    Misc1:AddSwitch("Lock position", function(state)
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            LocalPlayer.Character.HumanoidRootPart.Anchored = state
+        end
+    end)
+
+    Misc1:AddSwitch("Noclip", function(state)
+        _G.Noclip = state
+        RunService.Stepped:Connect(function()
+            if _G.Noclip and LocalPlayer.Character then
+                for _, v in pairs(LocalPlayer.Character:GetDescendants()) do
+                    if v:IsA("BasePart") then v.CanCollide = false end
+                end
+            end
+        end)
+    end)
+
+    Misc1:AddSwitch("Infinite Jump", function(state)
+        _G.InfJump = state
+        UserInputService.JumpRequest:Connect(function()
+            if _G.InfJump then LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping") end
+        end)
+    end)
+
+    Misc2:AddSwitch("Anti afk", function(state)
+        _G.AntiAfk = state
+        if state then
+            task.spawn(function()
+                while _G.AntiAfk do
+                    VirtualUser:CaptureController()
+                    VirtualUser:ClickButton2(Vector2.new())
+                    task.wait(60)
+                end
+            end)
+        end
+    end)
+
+    Misc2:AddSwitch("Screen black", function(state)
+        if state then
+            local screenGui = Instance.new("ScreenGui")
+            screenGui.Name = "BlackScreenGui"
+            screenGui.IgnoreGuiInset = true
+            screenGui.DisplayOrder = -1 
+            screenGui.Parent = CoreGui
+            
+            local blackFrame = Instance.new("Frame")
+            blackFrame.Size = UDim2.new(2, 0, 2, 0)
+            blackFrame.Position = UDim2.new(-0.5, 0, -0.5, 0)
+            blackFrame.BackgroundColor3 = Color3.new(0, 0, 0)
+            blackFrame.Parent = screenGui
+        else
+            if CoreGui:FindFirstChild("BlackScreenGui") then
+                CoreGui.BlackScreenGui:Destroy()
+            end
+        end
+    end)
+
+    Misc2:AddButton("Anti lag", function()
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") then v.Material = Enum.Material.Plastic v.Reflectance = 0 end
+            if v:IsA("Decal") or v:IsA("Texture") then v:Destroy() end
+        end
+    end)
+
+    Misc2:AddButton("Morir", function()
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+            LocalPlayer.Character.Humanoid.Health = 0
+        end
+    end)
+
+    Misc3:AddButton("Día", function()
+        Lighting.ClockTime = 12
+    end)
+
+    Misc3:AddButton("Noche", function()
+        Lighting.ClockTime = 0
+        Lighting.GlobalShadows = true
+    end)
+
+    Misc3:AddButton("Atardecer", function()
+        Lighting.ClockTime = 18
+        Lighting.GlobalShadows = true
+    end)
+
+    Misc3:AddButton("Quitar", function()
+        Lighting.ClockTime = 12
+        Lighting.GlobalShadows = false
+    end)
+
+    local farmTab = window:AddTab("Farm")
+    local muscleEvent = LocalPlayer.muscleEvent
+
+    farmTab:AddLabel("Fast Farming⚡").TextSize = 17
+
+    local farmRunning = false
+    local repSpeed = 350
+    local pingControl = true
+    local networkStats = game:GetService("Stats").Network.ServerStatsItem["Data Ping"]
+
+    local function getCurrentPing()
+        return networkStats:GetValue()
+    end
+
+    local function getAdaptiveSpeed(ping)
+        if ping < 80 then return 500 elseif ping < 150 then return 300 elseif ping < 250 then return 100 else return 50 end
+    end
+
+    farmTab:AddTextBox("Rep Speed:", function(inputText)
+        local speedValue = tonumber(inputText)
+        if speedValue then repSpeed = math.clamp(math.floor(speedValue), 1, 1000) end
+    end)
+
+    farmTab:AddSwitch("Controlled Speed", function(isEnabled)
+        pingControl = isEnabled
+    end):Set(true)
+
+    local function startAutoRep()
+        local lastPingUpdate = time()
+        local currentPing = getCurrentPing()
+        while farmRunning do
+            if time() - lastPingUpdate > 0.5 then
+                currentPing = getCurrentPing()
+                lastPingUpdate = time()
+            end
+            local repsToFire = pingControl and getAdaptiveSpeed(currentPing) or repSpeed
+            local delayBetweenBatches = math.clamp(currentPing / 2500, 0.001, 0.1)
+            for repCount = 1, math.min(repsToFire, repSpeed) do
+                muscleEvent:FireServer("rep")
+                if repCount % 500 == 0 then task.wait(0) end
+            end
+            task.wait(delayBetweenBatches)
+        end
+    end
+
+    farmTab:AddSwitch("Fast Rep", function(isEnabled)
+        farmRunning = isEnabled
+        if farmRunning then
+            task.spawn(startAutoRep)
+        end
+    end)
+
+    farmTab:AddButton("Equip Swift Samurai", function() print("Botón presionado: equipando 8 Swift Samurai") local LocalPlayer = game:GetService("Players").LocalPlayer local ReplicatedStorage = game:GetService("ReplicatedStorage") local petsFolder = LocalPlayer:FindFirstChild("petsFolder") if not petsFolder then return end for _, folder in pairs(petsFolder:GetChildren()) do if folder:IsA("Folder") then for _, pet in pairs(folder:GetChildren()) do ReplicatedStorage.rEvents.equipPetEvent:FireServer("unequipPet", pet) end end end task.wait(0.1) local equipped = 0 local maxEquip = 8 for _, folder in pairs(petsFolder:GetChildren()) do if folder:IsA("Folder") then for _, pet in pairs(folder:GetChildren()) do if pet.Name == "Swift Samurai" then ReplicatedStorage.rEvents.equipPetEvent:FireServer("equipPet", pet) equipped += 1 print("Equipado Swift Samurai #" .. equipped) if equipped >= maxEquip then return end end end end end print("Se equiparon " .. equipped .. " Swift Samurai") end)
+    farmTab:AddButton("Jungle Squat", function() local char = LocalPlayer.Character if char and char:FindFirstChild("HumanoidRootPart") then char:SetPrimaryPartCFrame(CFrame.new(-8374.25586, 34.5933418, 2932.44995)) local machine = workspace:FindFirstChild("machinesFolder") if machine and machine:FindFirstChild("Jungle Squat") then local seat = machine["Jungle Squat"]:FindFirstChild("interactSeat") if seat then game:GetService("ReplicatedStorage").rEvents.machineInteractRemote:InvokeServer("useMachine", seat) end end print("[Jungle Squat] Acción ejecutada.") else warn("[Jungle Squat] Personaje no encontrado o no tiene HumanoidRootPart.") end end)
+    farmTab:AddLabel("Recomendable 20-40").TextSize = 15
+    local RebirthFolder = farmTab:AddFolder("Rebirth")
+
+    RebirthFolder:AddSwitch("Fast Rebirths", function(state) getgenv().AutoFarming = state if state then task.spawn(function() local a = game:GetService("ReplicatedStorage") local c = LocalPlayer local function equipPetByName(name) local folderPets = c:FindFirstChild("petsFolder") if not folderPets then return end for _, folder in pairs(folderPets:GetChildren()) do if folder:IsA("Folder") then for _, pet in pairs(folder:GetChildren()) do if pet.Name == name then a.rEvents.equipPetEvent:FireServer("equipPet", pet) end end end end end local function unequipAllPets() local f = c:FindFirstChild("petsFolder") if not f then return end for _, folder in pairs(f:GetChildren()) do if folder:IsA("Folder") then for _, pet in pairs(f:GetChildren()) do a.rEvents.equipPetEvent:FireServer("unequipPet", pet) end end end task.wait(0.1) end local function getGoldenRebirthCount() local g = c:FindFirstChild("ultimatesFolder") if g and g:FindFirstChild("Golden Rebirth") then return g["Golden Rebirth"].Value end return 0 end local function getStrengthRequiredForRebirth() local rebirths = c.leaderstats.Rebirths.Value local baseStrength = 10000 + (5000 * rebirths) local golden = getGoldenRebirthCount() if golden >= 1 and golden <= 5 then baseStrength = baseStrength * (1 - golden * 0.1) end return math.floor(baseStrength) end while getgenv().AutoFarming do local requiredStrength = getStrengthRequiredForRebirth() unequipAllPets() equipPetByName("Swift Samurai") while c.leaderstats.Strength.Value < requiredStrength and getgenv().AutoFarming do for _ = 1, 10 do c.muscleEvent:FireServer("rep") end task.wait() end if getgenv().AutoFarming then unequipAllPets() equipPetByName("Tribal Overlord") local oldRebirths = c.leaderstats.Rebirths.Value repeat a.rEvents.rebirthRemote:InvokeServer("rebirthRequest") task.wait(0.1) until c.leaderstats.Rebirths.Value > oldRebirths or not getgenv().AutoFarming end task.wait() end end) end end) 
+    RebirthFolder:AddSwitch("Lock Position", function(Value) if Value then local currentPos = game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame getgenv().posLock = game:GetService("RunService").Heartbeat:Connect(function() if game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = currentPos end end) else if getgenv().posLock then getgenv().posLock:Disconnect() getgenv().posLock = nil end end end) 
+    RebirthFolder:AddSwitch("Hide All Frames", function(bool) local rSto = game:GetService("ReplicatedStorage") for _, obj in pairs(rSto:GetChildren()) do if obj.Name:match("Frame$") then obj.Visible = not bool end end end) 
+    RebirthFolder:AddButton("Anti Lag", function() for _, v in pairs(game:GetDescendants()) do if v:IsA("ParticleEmitter") or v:IsA("Smoke") or v:IsA("Fire") or v:IsA("Sparkles") then v.Enabled = false end end local lighting = game:GetService("Lighting") lighting.GlobalShadows = false lighting.FogEnd = 9e9 lighting.Brightness = 0 settings().Rendering.QualityLevel = 1 for _, v in pairs(game:GetDescendants()) do if v:IsA("Decal") or v:IsA("Texture") then v.Transparency = 1 elseif v:IsA("BasePart") and not v:IsA("MeshPart") then v.Material = Enum.Material.SmoothPlastic if v.Parent and (v.Parent:FindFirstChild("Humanoid") or v.Parent.Parent:FindFirstChild("Humanoid")) then else v.Reflectance = 0 end end end for _, v in pairs(lighting:GetChildren()) do if v:IsA("BlurEffect") or v:IsA("SunRaysEffect") or v:IsA("ColorCorrectionEffect") or v:IsA("BloomEffect") or v:IsA("DepthOfFieldEffect") then v.Enabled = false end end game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Anti Lag Activado", Text = "Full optimization applied!", Duration = 5 }) end)
+
+    local UtilityFolder = farmTab:AddFolder("Utility")
+    local autoEatEnabled = false 
+    local function eatProteinEggNew() 
+        local player = game.Players.LocalPlayer 
+        local backpack = player:WaitForChild("Backpack") 
+        local character = player.Character or player.CharacterAdded:Wait() 
+        local egg = backpack:FindFirstChild("Protein Egg") 
+        if egg then 
+            egg.Parent = character 
+            pcall(function() egg:Activate() end) 
+            print("[AutoEgg] Protein Egg consumido.") 
+        else 
+            warn("[AutoEgg] No se encontró Protein Egg en Backpack.") 
+        end 
+    end 
+    task.spawn(function() 
+        while true do 
+            if autoEatEnabled then 
+                eatProteinEggNew() 
+                task.wait(1800) 
+            else 
+                task.wait(1) 
+            end 
+        end 
+    end) 
+    UtilityFolder:AddSwitch("Eat Egg (30 Min)", function(state) 
+        autoEatEnabled = state 
+        print(state and "[AutoEgg] Activado." or "[AutoEgg] Desactivado.") 
+    end)
+
+    local FarmNoPacks = window:AddTab("Farm No Packs")
+    local muscleEvent = LocalPlayer.muscleEvent
+
+    FarmNoPacks:AddLabel("Farm Strength🔥").TextSize = 17
+
+    local farmRunning = false
+    local repSpeed = 350
+    local pingControl = true
+    local networkStats = game:GetService("Stats").Network.ServerStatsItem["Data Ping"]
+
+    local function getCurrentPing()
+        return networkStats:GetValue()
+    end
+
+    local function getAdaptiveSpeed(ping)
+        if ping < 80 then return 500 elseif ping < 150 then return 300 elseif ping < 250 then return 100 else return 50 end
+    end
+
+    FarmNoPacks:AddTextBox("Rep Speed:", function(inputText)
+        local speedValue = tonumber(inputText)
+        if speedValue then repSpeed = math.clamp(math.floor(speedValue), 1, 1000) end
+    end)
+
+    FarmNoPacks:AddSwitch("Controlled Speed", function(isEnabled)
+        pingControl = isEnabled
+    end):Set(true)
+
+    local function startAutoRep()
+        local lastPingUpdate = time()
+        local currentPing = getCurrentPing()
+        while farmRunning do
+            if time() - lastPingUpdate > 0.5 then
+                currentPing = getCurrentPing()
+                lastPingUpdate = time()
+            end
+            local repsToFire = pingControl and getAdaptiveSpeed(currentPing) or repSpeed
+            local delayBetweenBatches = math.clamp(currentPing / 2500, 0.001, 0.1)
+            for repCount = 1, math.min(repsToFire, repSpeed) do
+                muscleEvent:FireServer("rep")
+                if repCount % 500 == 0 then task.wait(0) end
+            end
+            task.wait(delayBetweenBatches)
+        end
+    end
+
+    FarmNoPacks:AddSwitch("Fast Rep", function(isEnabled)
+        farmRunning = isEnabled
+        if farmRunning then
+            task.spawn(startAutoRep)
+        end
+    end)
+
+    FarmNoPacks:AddLabel("Recomendable 20-40").TextSize = 15
+
+    local autoEquipToolsFolder = FarmNoPacks:AddFolder("Tools")
+
+    autoEquipToolsFolder:AddButton("Gamepass AutoLift", function() 
+        local gamepassFolder = game:GetService("ReplicatedStorage").gamepassIds 
+        local player = game:GetService("Players").LocalPlayer 
+        for _, gamepass in pairs(gamepassFolder:GetChildren()) do 
+            local value = Instance.new("IntValue") 
+            value.Name = gamepass.Name 
+            value.Value = gamepass.Value 
+            value.Parent = player.ownedGamepasses 
+        end 
+    end)
+
+    local function createAutoToolSwitch(toolName, globalVar) 
+        autoEquipToolsFolder:AddSwitch("Auto " .. toolName, function(Value) 
+            _G[globalVar] = Value 
+            if Value then 
+                local tool = LocalPlayer.Backpack:FindFirstChild(toolName) 
+                if tool then LocalPlayer.Character.Humanoid:EquipTool(tool) end 
+            else 
+                local character = LocalPlayer.Character 
+                local equipped = character:FindFirstChild(toolName) 
+                if equipped then equipped.Parent = LocalPlayer.Backpack end 
+            end 
+            task.spawn(function() 
+                while _G[globalVar] do 
+                    if not _G[globalVar] then break end 
+                    LocalPlayer.muscleEvent:FireServer("rep") 
+                    task.wait(0.1) 
+                end 
+            end) 
+        end) 
+    end 
+
+    createAutoToolSwitch("Weight", "AutoWeight") 
+    createAutoToolSwitch("Pushups", "AutoPushups") 
+    createAutoToolSwitch("Handstands", "AutoHandstands") 
+    createAutoToolSwitch("Situps", "AutoSitups") 
+
+    autoEquipToolsFolder:AddSwitch("Auto Punch", function(Value) 
+        _G.fastHitActive = Value 
+        if Value then 
+            task.spawn(function() 
+                while _G.fastHitActive do 
+                    if not _G.fastHitActive then break end 
+                    local punch = LocalPlayer.Backpack:FindFirstChild("Punch") 
+                    if punch then 
+                        punch.Parent = LocalPlayer.Character 
+                        if punch:FindFirstChild("attackTime") then punch.attackTime.Value = 0.5 end 
+                    end 
+                    task.wait(0.5) 
+                end 
+            end) 
+            task.spawn(function() 
+                while _G.fastHitActive do 
+                    if not _G.fastHitActive then break end 
+                    LocalPlayer.muscleEvent:FireServer("punch", "rightHand") 
+                    LocalPlayer.muscleEvent:FireServer("punch", "leftHand") 
+                    local character = LocalPlayer.Character 
+                    if character then 
+                        local punchTool = character:FindFirstChild("Punch") 
+                        if punchTool then punchTool:Activate() end 
+                    end 
+                    task.wait(0.5) 
+                end 
+            end) 
+        else 
+            local character = LocalPlayer.Character 
+            local equipped = character:FindFirstChild("Punch") 
+            if equipped then equipped.Parent = LocalPlayer.Backpack end 
+        end 
+    end) 
+
+    autoEquipToolsFolder:AddSwitch("Fast Tools", function(Value) 
+        _G.FastTools = Value 
+        task.spawn(function()
+            while _G.FastTools do
+                local character = LocalPlayer.Character
+                if character then
+                    for _, tool in pairs(character:GetChildren()) do
+                        if tool:IsA("Tool") and tool:FindFirstChild("attackTime") then
+                            tool.attackTime.Value = 0
+                            tool:Activate()
+                        elseif tool:IsA("Tool") and tool:FindFirstChild("repTime") then
+                            tool.repTime.Value = 0
+                            tool:Activate()
+                        end
+                    end
+                end
+                task.wait(0.1)
+            end
+        end)
+    end)
+
+    local AutoFarm = FarmNoPacks
+    local folder = AutoFarm:AddFolder("Rocks") 
+
+    local function gettool() 
+        for i, v in pairs(game.Players.LocalPlayer.Backpack:GetChildren()) do 
+            if v.Name == "Punch" and game.Players.LocalPlayer.Character:FindFirstChild("Humanoid") then 
+                game.Players.LocalPlayer.Character.Humanoid:EquipTool(v) 
+            end 
+        end 
+        game:GetService("Players").LocalPlayer.muscleEvent:FireServer("punch", "leftHand") 
+        game:GetService("Players").LocalPlayer.muscleEvent:FireServer("punch", "rightHand") 
+    end 
+
+    local tinyIslandRockSwitch = folder:AddSwitch("Farm Tiny Island Rock", function(bool) 
+        getgenv().autoFarm = bool 
+        if bool then 
+            spawn(function() 
+                while getgenv().autoFarm do 
+                    task.wait() 
+                    if game:GetService("Players").LocalPlayer.Durability.Value >= 0 then 
+                        for i, v in pairs(game:GetService("Workspace").machinesFolder:GetDescendants()) do 
+                            if v.Name == "neededDurability" and v.Value == 0 and game.Players.LocalPlayer.Character:FindFirstChild("LeftHand") and game.Players.LocalPlayer.Character:FindFirstChild("RightHand") then 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 1) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 1) 
+                                gettool() 
+                            end 
+                        end 
+                    end 
+                end 
+            end) 
+        end 
+    end) 
+
+    local starterIslandRockSwitch = folder:AddSwitch("Farm Starter Island Rock", function(bool) 
+        getgenv().autoFarm = bool 
+        if bool then 
+            spawn(function() 
+                while getgenv().autoFarm do 
+                    task.wait() 
+                    if game:GetService("Players").LocalPlayer.Durability.Value >= 100 then 
+                        for i, v in pairs(game:GetService("Workspace").machinesFolder:GetDescendants()) do 
+                            if v.Name == "neededDurability" and v.Value == 100 and game.Players.LocalPlayer.Character:FindFirstChild("LeftHand") and game.Players.LocalPlayer.Character:FindFirstChild("RightHand") then 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 1) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 1) 
+                                gettool() 
+                            end 
+                        end 
+                    end 
+                end 
+            end) 
+        end 
+    end) 
+
+    local legendBeachRockSwitch = folder:AddSwitch("Farm Legend Beach Rock", function(bool) 
+        getgenv().autoFarm = bool 
+        if bool then 
+            spawn(function() 
+                while getgenv().autoFarm do 
+                    task.wait() 
+                    if game:GetService("Players").LocalPlayer.Durability.Value >= 5000 then 
+                        for i, v in pairs(game:GetService("Workspace").machinesFolder:GetDescendants()) do 
+                            if v.Name == "neededDurability" and v.Value == 5000 and game.Players.LocalPlayer.Character:FindFirstChild("LeftHand") and game.Players.LocalPlayer.Character:FindFirstChild("RightHand") then 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 1) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 1) 
+                                gettool() 
+                            end 
+                        end 
+                    end 
+                end 
+            end) 
+        end 
+    end) 
+
+    local frostGymRockSwitch = folder:AddSwitch("Farm Frost Gym Rock", function(bool) 
+        getgenv().autoFarm = bool 
+        if bool then 
+            spawn(function() 
+                while getgenv().autoFarm do 
+                    task.wait() 
+                    if game:GetService("Players").LocalPlayer.Durability.Value >= 150000 then 
+                        for i, v in pairs(game:GetService("Workspace").machinesFolder:GetDescendants()) do 
+                            if v.Name == "neededDurability" and v.Value == 150000 and game.Players.LocalPlayer.Character:FindFirstChild("LeftHand") and game.Players.LocalPlayer.Character:FindFirstChild("RightHand") then 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 1) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 1) 
+                                gettool() 
+                            end 
+                        end 
+                    end 
+                end 
+            end) 
+        end 
+    end) 
+
+    local mythicalGymRockRockSwitch = folder:AddSwitch("Farm Mythical Gym Rock", function(bool) 
+        getgenv().autoFarm = bool 
+        if bool then 
+            spawn(function() 
+                while getgenv().autoFarm do 
+                    task.wait() 
+                    if game:GetService("Players").LocalPlayer.Durability.Value >= 400000 then 
+                        for i, v in pairs(game:GetService("Workspace").machinesFolder:GetDescendants()) do 
+                            if v.Name == "neededDurability" and v.Value == 400000 and game.Players.LocalPlayer.Character:FindFirstChild("LeftHand") and game.Players.LocalPlayer.Character:FindFirstChild("RightHand") then 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 1) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 1) 
+                                gettool() 
+                            end 
+                        end 
+                    end 
+                end 
+            end) 
+        end 
+    end) 
+
+    local eternalGymRockSwitch = folder:AddSwitch("Farm Eternal Gym Rock", function(bool) 
+        getgenv().autoFarm = bool 
+        if bool then 
+            spawn(function() 
+                while getgenv().autoFarm do 
+                    task.wait() 
+                    if game:GetService("Players").LocalPlayer.Durability.Value >= 750000 then 
+                        for i, v in pairs(game:GetService("Workspace").machinesFolder:GetDescendants()) do 
+                            if v.Name == "neededDurability" and v.Value == 750000 and game.Players.LocalPlayer.Character:FindFirstChild("LeftHand") and game.Players.LocalPlayer.Character:FindFirstChild("RightHand") then 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 1) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 1) 
+                                gettool() 
+                            end 
+                        end 
+                    end 
+                end 
+            end) 
+        end 
+    end) 
+
+    local legendGymRockSwitch = folder:AddSwitch("Farm Legend Gym Rock", function(bool) 
+        getgenv().autoFarm = bool 
+        if bool then 
+            spawn(function() 
+                while getgenv().autoFarm do 
+                    task.wait() 
+                    if game:GetService("Players").LocalPlayer.Durability.Value >= 1000000 then 
+                        for i, v in pairs(game:GetService("Workspace").machinesFolder:GetDescendants()) do 
+                            if v.Name == "neededDurability" and v.Value == 1000000 and game.Players.LocalPlayer.Character:FindFirstChild("LeftHand") and game.Players.LocalPlayer.Character:FindFirstChild("RightHand") then 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 1) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 1) 
+                                gettool() 
+                            end 
+                        end 
+                    end 
+                end 
+            end) 
+        end 
+    end) 
+
+    local muscleKingGymRockSwitch = folder:AddSwitch("Farm Muscle King Gym Rock", function(bool) 
+        getgenv().autoFarm = bool 
+        if bool then 
+            spawn(function() 
+                while getgenv().autoFarm do 
+                    task.wait() 
+                    if game:GetService("Players").LocalPlayer.Durability.Value >= 5000000 then 
+                        for i, v in pairs(game:GetService("Workspace").machinesFolder:GetDescendants()) do 
+                            if v.Name == "neededDurability" and v.Value == 5000000 and game.Players.LocalPlayer.Character:FindFirstChild("LeftHand") and game.Players.LocalPlayer.Character:FindFirstChild("RightHand") then 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 1) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 1) 
+                                gettool() 
+                            end 
+                        end 
+                    end 
+                end 
+            end) 
+        end 
+    end) 
+
+    local ancientJungleRockSwitch = folder:AddSwitch("Farm Ancient Jungle Rock", function(bool) 
+        getgenv().autoFarm = bool 
+        if bool then 
+            spawn(function() 
+                while getgenv().autoFarm do 
+                    task.wait() 
+                    if game:GetService("Players").LocalPlayer.Durability.Value >= 10000000 then 
+                        for i, v in pairs(game:GetService("Workspace").machinesFolder:GetDescendants()) do 
+                            if v.Name == "neededDurability" and v.Value == 10000000 and game.Players.LocalPlayer.Character:FindFirstChild("LeftHand") and game.Players.LocalPlayer.Character:FindFirstChild("RightHand") then 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.RightHand, 1) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 0) 
+                                firetouchinterest(v.Parent.Rock, game:GetService("Players").LocalPlayer.Character.LeftHand, 1) 
+                                gettool() 
+                            end 
+                        end 
+                    end 
+                end 
+            end) 
+        end 
+    end) 
+
+    local rebirthsFolder = AutoFarm:AddFolder("Rebirths")
+    local targetRebirthValue = 0
+
+    rebirthsFolder:AddTextBox("Rebirth Target", function(text) 
+        local newValue = tonumber(text) 
+        if newValue and newValue > 0 then 
+            targetRebirthValue = newValue 
+            game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Objetivo Actualizado", Text = "Nuevo objetivo: " .. tostring(targetRebirthValue) .. " renacimientos", Duration = 5 }) 
+        else 
+            game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Entrada Inválida", Text = "Por favor ingresa un número válido mayor que 0", Duration = 5 }) 
+        end 
+    end) 
+
+    local infiniteSwitch 
+    local targetSwitch 
+
+    targetSwitch = rebirthsFolder:AddSwitch("Auto Rebirth Target", function(bool) 
+        _G.targetRebirthActive = bool 
+        if bool then 
+            if _G.infiniteRebirthActive and infiniteSwitch then 
+                infiniteSwitch:Set(false) 
+                _G.infiniteRebirthActive = false 
+            end 
+            spawn(function() 
+                while _G.targetRebirthActive and wait(0.1) do 
+                    local currentRebirths = game.Players.LocalPlayer.leaderstats.Rebirths.Value 
+                    if currentRebirths >= targetRebirthValue then 
+                        targetSwitch:Set(false) 
+                        _G.targetRebirthActive = false 
+                        game:GetService("StarterGui"):SetCore("SendNotification", { Title = "¡Objetivo Alcanzado!", Text = "Has alcanzado " .. tostring(targetRebirthValue) .. " renacimientos", Duration = 5 }) 
+                        break 
+                    end 
+                    game:GetService("ReplicatedStorage").rEvents.rebirthRemote:InvokeServer("rebirthRequest") 
+                end 
+            end) 
+        end 
+    end) 
+
+    infiniteSwitch = rebirthsFolder:AddSwitch("Auto Rebirth (Infinite)", function(bool) 
+        _G.infiniteRebirthActive = bool 
+        if bool then 
+            if _G.targetRebirthActive and targetSwitch then 
+                targetSwitch:Set(false) 
+                _G.targetRebirthActive = false 
+            end 
+            spawn(function() 
+                while _G.infiniteRebirthActive and wait(0.1) do 
+                    game:GetService("ReplicatedStorage").rEvents.rebirthRemote:InvokeServer("rebirthRequest") 
+                end 
+            end) 
+        end 
+    end) 
+
+    rebirthsFolder:AddSwitch("Auto Size 1", function(bool) 
+        _G.autoSizeActive = bool 
+        if bool then 
+            spawn(function() 
+                while _G.autoSizeActive and wait() do 
+                    game:GetService("ReplicatedStorage").rEvents.changeSpeedSizeRemote:InvokeServer("changeSize", 1) 
+                end 
+            end) 
+        end 
+    end) 
+
+    rebirthsFolder:AddSwitch("Auto Teleport to Muscle King", function(bool) 
+        _G.teleportActive = bool 
+        if bool then 
+            spawn(function() 
+                while _G.teleportActive and wait() do 
+                    if game.Players.LocalPlayer.Character then 
+                        game.Players.LocalPlayer.Character:MoveTo(Vector3.new(-8646, 17, -5738)) 
+                    end 
+                end 
+            end) 
+        end 
+    end)
+
+    local teleport = window:AddTab("Teleport")
+    local teleSpawn = teleport:AddFolder("Spawn / General")
+    teleSpawn:AddButton("Spawn", function() local player = game.Players.LocalPlayer local character = player.Character or player.CharacterAdded:Wait() local humanoidRootPart = character:WaitForChild("HumanoidRootPart") humanoidRootPart.CFrame = CFrame.new(2, 8, 115) game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Teletransporte", Text = "Teleported to Spawn", Duration = 0 }) end)
+    teleSpawn:AddButton("Secret Area", function() local player = game.Players.LocalPlayer local character = player.Character or player.CharacterAdded:Wait() local humanoidRootPart = character:WaitForChild("HumanoidRootPart") humanoidRootPart.CFrame = CFrame.new(1947, 2, 6191) game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Teletransporte", Text = "Teleported to Secret Area", Duration = 0 }) end)
+    local teleIslands = teleport:AddFolder("Islas")
+    teleIslands:AddButton("Tiny Island", function() local player = game.Players.LocalPlayer local character = player.Character or player.CharacterAdded:Wait() local humanoidRootPart = character:WaitForChild("HumanoidRootPart") humanoidRootPart.CFrame = CFrame.new(-34, 7, 1903) game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Teletransporte", Text = "Teleported to Tiny Island", Duration = 0 }) end)
+    teleIslands:AddButton("Frozen Island", function() local player = game.Players.LocalPlayer local character = player.Character or player.CharacterAdded:Wait() local humanoidRootPart = character:WaitForChild("HumanoidRootPart") humanoidRootPart.CFrame = CFrame.new(-2600.00244, 3.67686558, -403.884369, 0.0873617008, 1.0482899e-09, 0.99617666, 3.07204253e-08, 1, -3.7464023e-09, -0.99617666, 3.09302628e-08, 0.0873617008) game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Teletransporte", Text = "Teleported to Frozen Island", Duration = 0 }) end)
+    teleIslands:AddButton("Mythical Island", function() local player = game.Players.LocalPlayer local character = player.Character or player.CharacterAdded:Wait() local humanoidRootPart = character:WaitForChild("HumanoidRootPart") humanoidRootPart.CFrame = CFrame.new(2255, 7, 1071) game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Teletransporte", Text = "Teleported to Mythical Island", Duration = 0 }) end)
+    teleIslands:AddButton("***** Island", function() local player = game.Players.LocalPlayer local character = player.Character or player.CharacterAdded:Wait() local humanoidRootPart = character:WaitForChild("HumanoidRootPart") humanoidRootPart.CFrame = CFrame.new(-6768, 7, -1287) game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Teletransporte", Text = "Teleported to ***** Island", Duration = 0 }) end)
+    teleIslands:AddButton("Legend Island", function() local player = game.Players.LocalPlayer local character = player.Character or player.CharacterAdded:Wait() local humanoidRootPart = character:WaitForChild("HumanoidRootPart") humanoidRootPart.CFrame = CFrame.new(4604, 991, -3887) game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Teletransporte", Text = "Teleported to Legend Island", Duration = 0 }) end)
+    teleIslands:AddButton("Muscle King Island", function() local player = game.Players.LocalPlayer local character = player.Character or player.CharacterAdded:Wait() local humanoidRootPart = character:WaitForChild("HumanoidRootPart") humanoidRootPart.CFrame = CFrame.new(-8646, 17, -5738) game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Teletransporte", Text = "Teleported to Muscle King", Duration = 0 }) end)
+    teleIslands:AddButton("Jungle Island", function() local player = game.Players.LocalPlayer local character = player.Character or player.CharacterAdded:Wait() local humanoidRootPart = character:WaitForChild("HumanoidRootPart") humanoidRootPart.CFrame = CFrame.new(-8659, 6, 2384) game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Teletransporte", Text = "Teleported to Jungle Island", Duration = 0 }) end)
+    local teleBrawl = teleport:AddFolder("Brawl Areas")
+    teleBrawl:AddButton("Brawl Lava", function() local player = game.Players.LocalPlayer local character = player.Character or player.CharacterAdded:Wait() local humanoidRootPart = character:WaitForChild("HumanoidRootPart") humanoidRootPart.CFrame = CFrame.new(4471, 119, -8836) game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Teletransporte", Text = "Teleported to Brawl Lava", Duration = 0 }) end)
+    teleBrawl:AddButton("Brawl Desert", function() local player = game.Players.LocalPlayer local character = player.Character or player.CharacterAdded:Wait() local humanoidRootPart = character:WaitForChild("HumanoidRootPart") humanoidRootPart.CFrame = CFrame.new(960, 17, -7398) game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Teletransporte", Text = "Teleported to Brawl Desert", Duration = 0 }) end)
+    teleBrawl:AddButton("Brawl Regular", function() local player = game.Players.LocalPlayer local character = player.Character or player.CharacterAdded:Wait() local humanoidRootPart = character:WaitForChild("HumanoidRootPart") humanoidRootPart.CFrame = CFrame.new(-1849, 20, -6335) game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Teletransporte", Text = "Teleported to Brawl Regular", Duration = 0 }) end)
+
+    local estadisticas = window:AddTab("Stats Jugadores") local SelectPlayerName = "" local PlayerDrop = estadisticas:AddDropdown("Select Player", function(Value) SelectPlayerName = Value:match("| (.+)") previousValues = {} end) local Playerslist = {} for _, Plr in pairs(game:GetService("Players"):GetPlayers()) do local displayName = Plr.DisplayName .. " | " .. Plr.Name table.insert(Playerslist, displayName) end for _, AddPlr in ipairs(Playerslist) do PlayerDrop:Add(AddPlr) end local function FormatNumberWithCommas(number) local formatted = tostring(number):reverse():gsub("(%d%d%d)", "%1,"):reverse() return formatted:gsub("^,", "") end local function FormatAbbreviated(number) local abbreviations = {"", "K", "M", "B", "T", "Qa", "Qi"} local abbreviationIndex = 1 while number >= 1000 do number = number / 1000 abbreviationIndex = abbreviationIndex + 1 end return string.format("%.2f", number) .. abbreviations[abbreviationIndex] end local function FormatDisplay(value) local normal = FormatNumberWithCommas(value) local abbreviated = FormatAbbreviated(value) return "[ " .. normal .. " | " .. abbreviated .. " ]" end local previousValues = {} local Update = estadisticas:AddLabel("") local Update1 = estadisticas:AddLabel("") local Update2 = estadisticas:AddLabel("") local Update3 = estadisticas:AddLabel("") local Update4 = estadisticas:AddLabel("") local Update5 = estadisticas:AddLabel("") local Update6 = estadisticas:AddLabel("") local Update9 = estadisticas:AddLabel("") local Update10 = estadisticas:AddLabel("") local Update11 = estadisticas:AddLabel("") local Update12 = estadisticas:AddLabel("") local Update13 = estadisticas:AddLabel("") task.spawn(function() while task.wait(0) do if SelectPlayerName ~= "" then local player = game.Players:FindFirstChild(SelectPlayerName) if player then if player:FindFirstChild("Gems") then Update1.Text = "Gems: " .. FormatDisplay(player.Gems.Value) end if player:FindFirstChild("Agility") then Update3.Text = "Agility: " .. FormatDisplay(player.Agility.Value) end if player:FindFirstChild("Durability") then Update4.Text = "Durability: " .. FormatDisplay(player.Durability.Value) end if player:FindFirstChild("muscleKingTime") then Update6.Text = "Muscle King Time: " .. FormatDisplay(player.muscleKingTime.Value) end if player:FindFirstChild("customSize") then Update10.Text = "Custom Size: " .. FormatDisplay(player.customSize.Value) end if player:FindFirstChild("customSpeed") then Update11.Text = "Custom Speed: " .. FormatDisplay(player.customSpeed.Value) end if player:FindFirstChild("evilKarma") then Update12.Text = "Evil Karma: " .. FormatDisplay(player.evilKarma.Value) end if player:FindFirstChild("goodKarma") then Update13.Text = "Good Karma: " .. FormatDisplay(player.goodKarma.Value) end local leaderstats = player:FindFirstChild("leaderstats") if leaderstats then if leaderstats:FindFirstChild("Strength") then Update.Text = "Strength: " .. FormatDisplay(leaderstats.Strength.Value) end if leaderstats:FindFirstChild("Rebirths") then Update2.Text = "Rebirth: " .. FormatDisplay(leaderstats.Rebirths.Value) end if leaderstats:FindFirstChild("Kills") then Update5.Text = "Kills: " .. FormatDisplay(leaderstats.Kills.Value) end end if player:FindFirstChild("currentMap") then Update9.Text = "Current Map: " .. tostring(player.currentMap.Value) else Update9.Text = "Current Map: Aucune donnée" end end end end end)
+
+    local Gift = window:AddTab("Gift") Gift:AddLabel("Gifting Protein egg:").TextSize = 22 local proteinEggLabel = Gift:AddLabel("Protein Eggs: 0") proteinEggLabel.TextSize = 20 local selectedEggPlayer = nil local eggCount = 0 local eggDropdown = Gift:AddDropdown("Player to Gift Eggs", function(selectedDisplayName) for _, plr in ipairs(Players:GetPlayers()) do if plr.DisplayName == selectedDisplayName then selectedEggPlayer = plr break end end end) for _, plr in ipairs(Players:GetPlayers()) do if plr ~= Players.LocalPlayer then eggDropdown:Add(plr.DisplayName) end end Players.PlayerAdded:Connect(function(plr) if plr ~= Players.LocalPlayer then eggDropdown:Add(plr.DisplayName) end end) Gift:AddTextBox("Amount of Eggs", function(text) eggCount = tonumber(text) or 0 end) Gift:AddButton("Gift Eggs", function() if selectedEggPlayer and eggCount > 0 then for i = 1, eggCount do local egg = Players.LocalPlayer.consumablesFolder:FindFirstChild("Protein Egg") if egg then ReplicatedStorage.rEvents.giftRemote:InvokeServer("giftRequest", selectedEggPlayer, egg) task.wait(0.1) end end end end) Gift:AddLabel("Gifting Tropical Shakes:").TextSize = 22 local tropicalShakeLabel = Gift:AddLabel("Tropical Shakes: 0") tropicalShakeLabel.TextSize = 18 local selectedShakePlayer = nil local shakeCount = 0 local shakeDropdown = Gift:AddDropdown("Player to Gift Tropical Shakes", function(selectedDisplayName) for _, plr in ipairs(Players:GetPlayers()) do if plr.DisplayName == selectedDisplayName then selectedShakePlayer = plr break end end end) for _, plr in ipairs(Players:GetPlayers()) do if plr ~= Players.LocalPlayer then shakeDropdown:Add(plr.DisplayName) end end Players.PlayerAdded:Connect(function(plr) if plr ~= Players.LocalPlayer then shakeDropdown:Add(plr.DisplayName) end end) Gift:AddTextBox("Tropical Shakes gift", function(text) shakeCount = tonumber(text) or 0 end) Gift:AddButton("Gift Tropical Shakes", function() if selectedShakePlayer and shakeCount > 0 then for i = 1, shakeCount do local shake = Players.LocalPlayer.consumablesFolder:FindFirstChild("Tropical Shake") if shake then ReplicatedStorage.rEvents.giftRemote:InvokeServer("giftRequest", selectedShakePlayer, shake) task.wait(0.1) end end end end) local function updateItemCount() local proteinEggCount = 0 local tropicalShakeCount = 0 local backpack = Players.LocalPlayer:WaitForChild("Backpack") if backpack then for _, item in ipairs(backpack:GetChildren()) do if item.Name == "Protein Egg" then proteinEggCount = proteinEggCount + 1 elseif item.Name == "Tropical Shake" or item.Name == "Piñas" then tropicalShakeCount = tropicalShakeCount + 1 end end end proteinEggLabel.Text = "Protein Eggs: " .. proteinEggCount tropicalShakeLabel.Text = "Tropical Shakes: " .. tropicalShakeCount end task.spawn(function() while true do updateItemCount() task.wait(0.25) end end) local itemList = { "Tropical Shake", "Energy Shake", "Protein Bar", "TOUGH Bar", "Protein Shake", "ULTRA Shake", "Energy Bar" } local function formatEventName(itemName) local parts = {} for word in itemName:gmatch("%S+") do table.insert(parts, word:lower()) end for i = 2, #parts do parts[i] = parts[i]:sub(1, 1):upper() .. parts[i]:sub(2) end return table.concat(parts) end local function activateRandomItems(count) local shuffledItems = {} for _, item in ipairs(itemList) do table.insert(shuffledItems, item) end for i = #shuffledItems, 2, -1 do local j = math.random(i) shuffledItems[i], shuffledItems[j] = shuffledItems[j], shuffledItems[i] end for i = 1, math.min(count, #shuffledItems) do local tool = LocalPlayer.Character:FindFirstChild(shuffledItems[i]) or LocalPlayer.Backpack:FindFirstChild(shuffledItems[i]) if tool then local eventName = formatEventName(shuffledItems[i]) LocalPlayer.muscleEvent:FireServer(eventName, tool) end end end local eatingRunning = false task.spawn( function() while true do if eatingRunning then activateRandomItems(4) task.wait(0.5) else task.wait(0.5) end end end ) Gift:AddButton( "Limpiar Inventario", function(state) eatingRunning = state if state then activateRandomItems(4) end end )
+
+    local Calculadora = window:AddTab("Calculator", Color3.fromRGB(200, 100, 100)) local baseStrength = 0 local resultadoLabelsDamage = {} local FolderDamage = Calculadora:AddFolder("Pack Damage Calculator") FolderDamage:AddTextBox("Base Strongth (ej: 1.27Qa, T, B)", function(text) local unidades = { ["T"] = 1e12, ["Q"] = 1e15, ["B"] = 1e9 } text = text:upper() for u, m in pairs(unidades) do if text:find(u) then local num = tonumber(text:match("(%d+%.?%d*)")) if num then baseStrength = num * m return end end end baseStrength = tonumber(text:match("(%d+%.?%d*)")) or 0 end) local mensajeLabelDamage = FolderDamage:AddLabel("") for i = 1, 8 do resultadoLabelsDamage[i] = FolderDamage:AddLabel(string.format("%d pack(s): -", i)) end FolderDamage:AddButton("Calculate Damage", function() if baseStrength <= 0 then mensajeLabelDamage.Text = "Enter a valid value." for i = 1, 8 do resultadoLabelsDamage[i].Text = string.format("%d pack(s): -", i) end return end mensajeLabelDamage.Text = "" local danoAjustado = baseStrength * 0.10 local incremento = 0.335 for pack = 1, 8 do local mult = 1 + (pack * incremento) local valor = danoAjustado * mult local disp if valor >= 1e15 then disp = string.format("%.3f Qa", valor / 1e15) elseif valor >= 1e12 then disp = string.format("%.2f T", valor / 1e12) elseif valor >= 1e9 then disp = string.format("%.2f B", valor / 1e9) else disp = tostring(math.floor(valor)) end resultadoLabelsDamage[pack].Text = string.format("%d pack(s): %s", pack, disp) end end) local baseDurabilidad = 0 local resultadoLabelsDurabilidad = {} local FolderDurabilidad = Calculadora:AddFolder("Pack Durability Calculator") FolderDurabilidad:AddTextBox("Base durability (ej: 1.27Qa, T, B)", function(text) local unidades = { ["T"] = 1e12, ["Q"] = 1e15, ["B"] = 1e9 } text = text:upper() for u, m in pairs(unidades) do if text:find(u) then local num = tonumber(text:match("(%d+%.?%d*)")) if num then baseDurabilidad = num * m return end end end baseDurabilidad = tonumber(text:match("(%d+%.?%d*)")) or 0 end) local mensajeLabelDurabilidad = FolderDurabilidad:AddLabel("") for i = 1, 8 do resultadoLabelsDurabilidad[i] = FolderDurabilidad:AddLabel(string.format("%d pack(s): -", i)) end FolderDurabilidad:AddButton("Calculate Durability", function() if baseDurabilidad <= 0 then mensajeLabelDurabilidad.Text = "Enter a valid value." for i = 1, 8 do resultadoLabelsDurabilidad[i].Text = string.format("%d pack(s): -", i) end return end mensajeLabelDurabilidad.Text = "" local incremento = 0.335 local adicional = 1.5 for pack = 1, 8 do local mult = 1 + (pack * incremento) local valor = baseDurabilidad * mult * adicional local disp if valor >= 1e15 then disp = string.format("%.3f Qa", valor / 1e15) elseif valor >= 1e12 then disp = string.format("%.2f T", valor / 1e12) elseif valor >= 1e9 then disp = string.format("%.2f B", valor / 1e9) else disp = tostring(math.floor(valor)) end resultadoLabelsDurabilidad[pack].Text = string.format("%d pack(s): %s", pack, disp) end end)
+
+    local Credits = window:AddTab("Crédits", Color3.fromRGB(100, 200, 100))
+    local creditLabel = Credits:AddLabel("Created by Jerry ⚡")
+    creditLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+    creditLabel.TextSize = 25
+    Credits:AddLabel("User: LULU_12345028")
+end
+
+Button.MouseButton1Click:Connect(function()
+    if TextBox.Text == MiKeyCorrecta then
+        IniciarScript()
+    else
+        TextBox.Text = "ERR"
+        task.wait(1)
+        TextBox.Text = ""
+    end
+end)
